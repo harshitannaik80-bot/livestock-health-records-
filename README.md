@@ -45,3 +45,4 @@ redeploy, so saved records are lost unless you add a paid persistent disk
 - Back up `instance/livestock.db` regularly – it contains all records.
 - The system keeps records only; it does not diagnose diseases. Treatment and vaccination
   dates must follow a veterinarian's advice.
+Project developed using Python and Flask
