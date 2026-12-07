@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Healthier livestock start with better records</h1>
+  <p>Register each animal, save health visits, track vaccinations and see due-date reminders — all in one simple place.</p>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('signup') }}">Get started</a>
+    <a class="btn ghost" href="{{ url_for('login') }}">Log in</a>
+  </div>
+</section>
+<section class="grid features">
+  <div class="card"><h3>🐮 Animal Registration</h3><p>Unique ID (e.g. COW001), name, type, breed and age.</p></div>
+  <div class="card"><h3>🩺 Health Records</h3><p>Symptoms, date, treatment notes and vet details.</p></div>
+  <div class="card"><h3>💉 Vaccination Tracker</h3><p>Vaccine name, date and next due date.</p></div>
+  <div class="card"><h3>⏰ Reminders</h3><p>Overdue and upcoming vaccinations on your dashboard.</p></div>
+  <div class="card"><h3>📜 Health History</h3><p>Every visit and vaccine for an animal in one timeline.</p></div>
+  <div class="card"><h3>📞 Vet Details</h3><p>Keep the vet's name and contact with each record.</p></div>
+</section>
+{% endblock %}

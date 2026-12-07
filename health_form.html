@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Add health record{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Add health record · {{ animal['name'] }} ({{ animal['animal_code'] }})</h2>
+  <p class="muted">Only record treatment advised by a qualified veterinarian.</p>
+  <form method="post" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Visit date <input type="date" name="visit_date" required max="{{ today() }}" value="{{ form.get('visit_date', today()) }}"></label>
+    <label>Symptoms / health observations <textarea name="symptoms" required rows="3" maxlength="1000">{{ form.get('symptoms','') }}</textarea></label>
+    <label>Treatment details (as advised by vet) <textarea name="treatment" rows="3" maxlength="1000">{{ form.get('treatment','') }}</textarea></label>
+    <label>Vet name <input name="vet_name" maxlength="100" value="{{ form.get('vet_name','') }}"></label>
+    <label>Vet phone <input type="tel" name="vet_phone" maxlength="30" value="{{ form.get('vet_phone','') }}"></label>
+    <label>Notes <textarea name="notes" rows="2" maxlength="1000">{{ form.get('notes','') }}</textarea></label>
+    <div class="actions">
+      <button class="btn" type="submit">Save record</button>
+      <a class="btn ghost" href="{{ url_for('animal_detail', animal_id=animal['id']) }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

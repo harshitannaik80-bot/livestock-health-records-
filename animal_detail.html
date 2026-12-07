@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ animal['name'] }} ({{ animal['animal_code'] }}){% endblock %}
+{% block content %}
+<p><a href="{{ url_for('animals') }}">← All animals</a></p>
+<div class="card">
+  <div class="row-between">
+    <h1>{{ animal['name'] }} <span class="badge">{{ animal['animal_code'] }}</span></h1>
+    <a class="btn ghost small" href="{{ url_for('animal_edit', animal_id=animal['id']) }}">Edit</a>
+  </div>
+  <dl class="details">
+    <div><dt>Type</dt><dd>{{ animal['type'] }}</dd></div>
+    <div><dt>Breed</dt><dd>{{ animal['breed'] or '-' }}</dd></div>
+    <div><dt>Age</dt><dd>{% if animal['age_years'] is not none %}{{ '%g'|format(animal['age_years']) }} years{% else %}-{% endif %}</dd></div>
+    <div><dt>Gender</dt><dd>{{ animal['gender'] or '-' }}</dd></div>
+    <div><dt>Farm details</dt><dd>{{ animal['farm_details'] or '-' }}</dd></div>
+  </dl>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('health_new', animal_id=animal['id']) }}">+ Add health record</a>
+    <a class="btn" href="{{ url_for('vacc_new', animal_id=animal['id']) }}">+ Add vaccination</a>
+  </div>
+</div>
+
+<div class="tabs" role="tablist">
+  <button class="tab active" data-tab="history" type="button">📜 History ({{ timeline|length }})</button>
+  <button class="tab" data-tab="health" type="button">🩺 Health ({{ health|length }})</button>
+  <button class="tab" data-tab="vaccinations" type="button">💉 Vaccinations ({{ vacc|length }})</button>
+</div>
+
+<section id="history" class="panel active">
+  <h2>Complete history</h2>
+  {% if timeline %}
+  <ol class="timeline">
+    {% for t in timeline %}{% set r = t.row %}
+    <li class="{{ t.kind }}">
+      <div class="when">{{ t.date|pretty_date }}</div>
+      {% if t.kind == 'health' %}
+        <strong>🩺 Health visit</strong>
+        <p><b>Symptoms:</b> {{ r['symptoms'] }}</p>
+        {% if r['treatment'] %}<p><b>Treatment:</b> {{ r['treatment'] }}</p>{% endif %}
+      {% else %}
+        <strong>💉 Vaccination: {{ r['vaccine_name'] }}</strong>
+        {% if r['next_due_date'] %}<p><b>Next due:</b> {{ r['next_due_date']|pretty_date }}</p>{% endif %}
+      {% endif %}
+      {% if r['vet_name'] or r['vet_phone'] %}<p class="muted">Vet: {{ r['vet_name'] or '' }} {{ r['vet_phone'] or '' }}</p>{% endif %}
+      {% if r['notes'] %}<p class="muted">Notes: {{ r['notes'] }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="muted">No records yet. Add a health record or vaccination to start the history.</p>{% endif %}
+</section>
+
+<section id="health" class="panel">
+  <h2>Health records</h2>
+  {% for r in health %}
+  <div class="card record">
+    <div class="row-between"><strong>{{ r['visit_date']|pretty_date }}</strong>
+      <form method="post" action="{{ url_for('health_delete', animal_id=animal['id'], rec_id=r['id']) }}" data-confirm="Delete this health record?">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link-btn danger-text" type="submit">Delete</button></form></div>
+    <p><b>Symptoms / observations:</b> {{ r['symptoms'] }}</p>
+    {% if r['treatment'] %}<p><b>Treatment (as advised by vet):</b> {{ r['treatment'] }}</p>{% endif %}
+    {% if r['vet_name'] or r['vet_phone'] %}<p><b>Vet:</b> {{ r['vet_name'] or '' }} {% if r['vet_phone'] %}· <a href="tel:{{ r['vet_phone'] }}">{{ r['vet_phone'] }}</a>{% endif %}</p>{% endif %}
+    {% if r['notes'] %}<p class="muted">{{ r['notes'] }}</p>{% endif %}
+  </div>
+  {% else %}<p class="muted">No health records yet.</p>{% endfor %}
+</section>
+
+<section id="vaccinations" class="panel">
+  <h2>Vaccinations</h2>
+  {% for r in vacc %}
+  <div class="card record">
+    <div class="row-between"><strong>{{ r['vaccine_name'] }}</strong>
+      <form method="post" action="{{ url_for('vacc_delete', animal_id=animal['id'], rec_id=r['id']) }}" data-confirm="Delete this vaccination record?">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link-btn danger-text" type="submit">Delete</button></form></div>
+    <p><b>Given:</b> {{ r['given_date']|pretty_date }}
+      {% if r['next_due_date'] %} · <b>Next due:</b> {{ r['next_due_date']|pretty_date }}
+        {% set d = days_until(r['next_due_date']) %}
+        {% if d < 0 %}<span class="badge red">overdue</span>{% elif d <= soon_days %}<span class="badge amber">due soon</span>{% endif %}
+      {% endif %}</p>
+    {% if r['vet_name'] or r['vet_phone'] %}<p><b>Vet:</b> {{ r['vet_name'] or '' }} {% if r['vet_phone'] %}· <a href="tel:{{ r['vet_phone'] }}">{{ r['vet_phone'] }}</a>{% endif %}</p>{% endif %}
+    {% if r['notes'] %}<p class="muted">{{ r['notes'] }}</p>{% endif %}
+  </div>
+  {% else %}<p class="muted">No vaccinations yet.</p>{% endfor %}
+</section>
+{% endblock %}

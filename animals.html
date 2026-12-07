@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My Animals{% endblock %}
+{% block content %}
+<div class="row-between">
+  <h1>My Animals</h1>
+  <a class="btn" href="{{ url_for('animal_new') }}">+ Register animal</a>
+</div>
+<form method="get" class="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by ID, name, type or breed…">
+  <button class="btn ghost" type="submit">Search</button>
+</form>
+{% if animals %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Breed</th><th>Age</th><th></th></tr></thead>
+  <tbody>
+  {% for a in animals %}
+    <tr>
+      <td><strong>{{ a['animal_code'] }}</strong></td>
+      <td>{{ a['name'] }}</td><td>{{ a['type'] }}</td><td>{{ a['breed'] or '-' }}</td>
+      <td>{% if a['age_years'] is not none %}{{ '%g'|format(a['age_years']) }} yr{% else %}-{% endif %}</td>
+      <td><a class="btn small" href="{{ url_for('animal_detail', animal_id=a['id']) }}">Open</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <div class="card"><p>{% if q %}No animals match “{{ q }}”.{% else %}You haven't registered any animals yet.{% endif %}</p></div>
+{% endif %}
+{% endblock %}

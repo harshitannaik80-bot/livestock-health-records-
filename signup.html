@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="auth card">
+  <h2>Create your account</h2>
+  <form method="post" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Full name <input name="full_name" required maxlength="100" value="{{ form.get('full_name','') }}"></label>
+    <label>Email <input type="email" name="email" required maxlength="120" value="{{ form.get('email','') }}" autocomplete="email"></label>
+    <label>Farm / dairy name (optional) <input name="farm_name" maxlength="120" value="{{ form.get('farm_name','') }}"></label>
+    <label>Phone (optional) <input name="phone" maxlength="30" value="{{ form.get('phone','') }}"></label>
+    <label>Password (min 6 characters) <input type="password" name="password" required minlength="6" autocomplete="new-password"></label>
+    <label>Confirm password <input type="password" name="confirm" required minlength="6" autocomplete="new-password"></label>
+    <button class="btn" type="submit">Sign up</button>
+  </form>
+  <p class="muted">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

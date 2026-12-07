@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% macro due_row(v) %}
+  <li>
+    <a href="{{ url_for('animal_detail', animal_id=v['aid']) }}"><strong>{{ v['animal_name'] }}</strong> ({{ v['animal_code'] }})</a>
+    — {{ v['vaccine_name'] }}
+    <span class="muted">due {{ v['next_due_date']|pretty_date }}</span>
+    {% set d = days_until(v['next_due_date']) %}
+    {% if d < 0 %}<span class="badge red">{{ -d }} day{{ '' if d == -1 else 's' }} overdue</span>
+    {% elif d == 0 %}<span class="badge amber">Due today</span>
+    {% elif d <= soon_days %}<span class="badge amber">Vaccination due soon · {{ d }} day{{ '' if d == 1 else 's' }}</span>
+    {% else %}<span class="badge green">in {{ d }} days</span>{% endif %}
+  </li>
+{% endmacro %}
+{% block content %}
+<h1>Hello, {{ g.user['full_name'].split()[0] }} 👋</h1>
+<div class="grid stats">
+  <div class="card stat"><span>{{ counts.animals }}</span>Animals</div>
+  <div class="card stat"><span>{{ counts.health }}</span>Health records</div>
+  <div class="card stat"><span>{{ counts.vacc }}</span>Vaccinations</div>
+</div>
+
+<div class="actions">
+  <a class="btn" href="{{ url_for('animal_new') }}">+ Register animal</a>
+  <a class="btn ghost" href="{{ url_for('animals') }}">View all animals</a>
+</div>
+
+<section class="card">
+  <h2>⏰ Vaccination reminders</h2>
+  {% if overdue or soon or later %}
+    {% if overdue %}<h4 class="red-text">Overdue</h4><ul class="list">{% for v in overdue %}{{ due_row(v) }}{% endfor %}</ul>{% endif %}
+    {% if soon %}<h4 class="amber-text">Due in the next {{ soon_days }} days</h4><ul class="list">{% for v in soon %}{{ due_row(v) }}{% endfor %}</ul>{% endif %}
+    {% if later %}<h4>Coming up later</h4><ul class="list">{% for v in later %}{{ due_row(v) }}{% endfor %}</ul>{% endif %}
+  {% else %}
+    <p class="muted">No upcoming vaccinations saved yet. Add a vaccination with a next due date to see reminders here.</p>
+  {% endif %}
+  <p class="muted small">Reminders depend on the due dates you save, as advised by your veterinarian.</p>
+</section>
+
+<section class="card">
+  <h2>🩺 Recent health records</h2>
+  {% if recent %}
+  <ul class="list">
+    {% for h in recent %}
+    <li><a href="{{ url_for('animal_detail', animal_id=h['aid']) }}"><strong>{{ h['animal_name'] }}</strong> ({{ h['animal_code'] }})</a>
+      — {{ h['symptoms']|truncate(70) }} <span class="muted">{{ h['visit_date']|pretty_date }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No health records yet.</p>{% endif %}
+</section>
+{% endblock %}
